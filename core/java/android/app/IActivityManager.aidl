@@ -1089,6 +1089,7 @@ interface IActivityManager {
             int userId, boolean triggerOomAdjUpdate);
 
     String getSpoofPifConfig();
+    String getSpoofPifSpoofPhotos();
     String getSpoofGamePropsConfig();
     String getSpoofTrickyStoreTarget();
     String getSpoofTrickyStoreKeyBox();
