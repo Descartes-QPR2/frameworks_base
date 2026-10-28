@@ -17,6 +17,7 @@
 package com.android.systemui.dagger
 
 import com.android.keyguard.KeyguardBiometricLockoutLogger
+import com.android.systemui.navigationbar.gestural.onehand.OneHandGestureController
 import com.android.systemui.CoreStartable
 import com.android.systemui.LatencyTester
 import com.android.systemui.SliceBroadcastRelayHandler
@@ -342,4 +343,9 @@ abstract class SystemUICoreStartableModule {
     @IntoMap
     @ClassKey(KeyguardOcclusionStartable::class)
     abstract fun bindKeyguardOcclusionStartable(impl: KeyguardOcclusionStartable): CoreStartable
+
+    @Binds
+    @IntoMap
+    @ClassKey(OneHandGestureController::class)
+    abstract fun bindOneHandGestures(impl: OneHandGestureController): CoreStartable
 }
