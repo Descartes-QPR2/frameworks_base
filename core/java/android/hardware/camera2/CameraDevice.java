@@ -1406,7 +1406,7 @@ public abstract class CameraDevice implements AutoCloseable {
     @Override
     public abstract void close();
 
-    /** @hide */
+    @android.annotation.Hide
     public abstract void setVendorStreamConfigMode(int index)
             throws CameraAccessException;
 
