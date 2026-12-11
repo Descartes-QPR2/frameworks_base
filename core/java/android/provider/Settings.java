@@ -20516,10 +20516,10 @@ public final class Settings {
         @Hide
         public static final String RESTRICTED_NETWORKING_MODE = "restricted_networking_mode";
 
-	/**
+        /**
          * Control whether FLAG_SECURE is ignored for all windows.
-         * @hide
          */
+        @Hide
         @Readable
         public static final String WINDOW_IGNORE_SECURE = "window_ignore_secure";
 
