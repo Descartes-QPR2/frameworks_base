@@ -52,10 +52,6 @@ constructor(
             override fun onFlashlightAvailabilityChanged(available: Boolean) {
                 callbackScope?.trySend(readFlashlightState())
             }
-
-            override fun onFlashlightStrengthChanged(level: Int) {
-                callbackScope?.trySend(readFlashlightState())
-            }
         }
 
     override val chip: QuickActionChipModel by

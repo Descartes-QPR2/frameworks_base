@@ -429,6 +429,16 @@ private fun MediaData.toMediaControlState(
     )
 }
 
+private fun MediaButton.getActionById(id: Int): MediaAction? =
+    when (id) {
+        R.id.actionPlayPause -> playOrPause
+        R.id.actionNext -> nextOrCustom
+        R.id.actionPrev -> prevOrCustom
+        R.id.action0 -> custom0
+        R.id.action1 -> custom1
+        else -> null
+    }
+
 private val MediaButton.actionsOrCustom: List<MediaAction>
     get() = listOfNotNull(playOrPause, nextOrCustom, prevOrCustom, custom0, custom1)
 
@@ -487,7 +497,7 @@ private fun PendingIntent?.toAction(
                     null,
                 )
             } else {
-                activityStarter.postStartActivityDismissingKeyguard(pendingIntent, null)
+                activityStarter.postStartActivityDismissingKeyguard(pendingIntent)
             }
         }
     }

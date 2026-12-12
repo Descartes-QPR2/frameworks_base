@@ -148,7 +148,7 @@ class OneHandGestureController @Inject constructor(
         }
         bounds = windowManager.maximumWindowMetrics.bounds
         if (enabled && monitor == null) {
-            val input = InputMonitorCompat("one-hand-gestures", Display.DEFAULT_DISPLAY)
+            val input = InputMonitorCompat("one-hand-gestures", Display.DEFAULT_DISPLAY, context)
             monitor = input
             receiver = input.getInputReceiver(Looper.getMainLooper(), Choreographer.getInstance()) {
                 if (it is MotionEvent) onMotion(it)
@@ -334,7 +334,7 @@ class OneHandGestureController @Inject constructor(
             InputManagerGlobal.getInstance().injectInputEvent(KeyEvent(now, now, action,
                 code, 0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
                 KeyEvent.FLAG_FROM_SYSTEM or KeyEvent.FLAG_VIRTUAL_HARD_KEY,
-                InputDevice.SOURCE_NAVIGATION_BAR),
+                InputDevice.SOURCE_KEYBOARD),
                 android.hardware.input.InputManager.INJECT_INPUT_EVENT_MODE_ASYNC)
         }
     }

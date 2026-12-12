@@ -13,7 +13,6 @@ import com.android.systemui.statusbar.chips.ui.viewmodel.ChronometerState
 import com.android.systemui.statusbar.chips.ui.viewmodel.Formatter as ChipFormatter
 import com.android.systemui.statusbar.chips.ui.viewmodel.toFormatter
 import com.android.systemui.util.time.SystemClock
-import com.android.systemui.util.time.SystemClockImpl
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -1402,7 +1401,18 @@ private fun CallTimerText(event: IslandEvent.Call, modifier: Modifier, overrideC
     }
 }
 
-private val IslandTimeSource: SystemClock = SystemClockImpl()
+private val IslandTimeSource: SystemClock =
+    object : SystemClock {
+        override fun uptimeMillis() = android.os.SystemClock.uptimeMillis()
+
+        override fun elapsedRealtime() = android.os.SystemClock.elapsedRealtime()
+
+        override fun elapsedRealtimeNanos() = android.os.SystemClock.elapsedRealtimeNanos()
+
+        override fun currentThreadTimeMillis() = android.os.SystemClock.currentThreadTimeMillis()
+
+        override fun currentTimeMillis() = System.currentTimeMillis()
+    }
 private const val MIN_EPOCH_MILLIS = 1_000_000_000_000L
 
 internal fun eventTimeFor(timestampMs: Long): EventTime =
