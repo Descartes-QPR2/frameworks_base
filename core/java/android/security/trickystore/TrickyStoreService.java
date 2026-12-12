@@ -16,6 +16,7 @@
 
 package android.security.trickystore;
 
+import android.annotation.Hide;
 import android.app.ActivityManager;
 import android.app.IActivityManager;
 import android.os.RemoteException;
@@ -37,9 +38,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * @hide
- */
+@Hide
 public class TrickyStoreService {
     private static final String TAG = "TrickyStoreService";
 
@@ -119,12 +118,12 @@ public class TrickyStoreService {
 
     private final KeyBoxManager mKeyBoxManager;
 
-    /** @hide */
+    @Hide
     public enum Mode {
         AUTO, LEAF_HACK, GENERATE, SKIP
     }
 
-    /** @hide */
+    @Hide
     public static class CustomPatchLevel {
         public final String system;
         public final String vendor;

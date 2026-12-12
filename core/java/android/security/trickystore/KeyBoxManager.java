@@ -1,5 +1,6 @@
 package android.security.trickystore;
 
+import android.annotation.Hide;
 import android.util.Log;
 
 import com.android.internal.org.bouncycastle.asn1.ASN1InputStream;
@@ -38,9 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * @hide
- */
+@Hide
 public class KeyBoxManager {
     private static final String TAG = "KeyBoxManager";
 
@@ -49,7 +48,7 @@ public class KeyBoxManager {
     private static final Pattern PEM_HEADER = Pattern.compile("-----BEGIN ([^-]+)-----");
     private static final Pattern XML_COMMENT = Pattern.compile("<!--.*?-->", Pattern.DOTALL);
 
-    /** @hide */
+    @Hide
     public static class KeyBox {
         public final KeyPair keyPair;
         public final List<Certificate> certificates;

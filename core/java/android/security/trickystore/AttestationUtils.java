@@ -1,5 +1,6 @@
 package android.security.trickystore;
 
+import android.annotation.Hide;
 import android.os.Build;
 import android.os.SystemProperties;
 import android.security.keystore.KeyGenParameterSpec;
@@ -11,9 +12,7 @@ import com.android.internal.org.bouncycastle.asn1.*;
 import java.security.*;
 import java.security.cert.*;
 
-/**
- * @hide
- */
+@Hide
 public final class AttestationUtils {
     private static final String TAG = "AttestationUtils";
 

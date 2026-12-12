@@ -4393,31 +4393,31 @@ public final class Settings {
         private static final float DEFAULT_FONT_SCALE = 1.0f;
         private static final int DEFAULT_FONT_WEIGHT = 0;
 
-        /** @hide */
+        @Hide
         public static final String STATUS_BAR_SHOW_DYNAMIC_ISLAND = "status_bar_show_dynamic_island";
 
-        /** @hide */
+        @Hide
         public static final String STATUS_BAR_DYNAMIC_ISLAND_MEDIA_CONTROLS = "status_bar_dynamic_island_media_controls";
 
-        /** @hide */
+        @Hide
         public static final String STATUS_BAR_DYNAMIC_ISLAND_WIDTH_SCALE = "status_bar_dynamic_island_width_scale";
 
-        /** @hide */
+        @Hide
         public static final String STATUS_BAR_DYNAMIC_ISLAND_HEIGHT_SCALE = "status_bar_dynamic_island_height_scale";
 
-        /** @hide */
+        @Hide
         public static final String STATUS_BAR_DYNAMIC_ISLAND_SCREEN_RECORDING = "status_bar_dynamic_island_screen_recording";
 
-        /** @hide */
+        @Hide
         public static final String STATUS_BAR_DYNAMIC_ISLAND_FLASHLIGHT = "status_bar_dynamic_island_flashlight";
 
-        /** @hide */
+        @Hide
         public static final String STATUS_BAR_DYNAMIC_ISLAND_STOPWATCH = "status_bar_dynamic_island_stopwatch";
 
-        /** @hide */
+        @Hide
         public static final String STATUS_BAR_DYNAMIC_ISLAND_LIVE_SCORES = "status_bar_dynamic_island_live_scores";
 
-        /** @hide */
+        @Hide
         public static final String STATUS_BAR_DYNAMIC_ISLAND_LYRICS = "status_bar_dynamic_island_lyrics";
 
         /**
@@ -6265,34 +6265,34 @@ public final class Settings {
 
         /**
          * Whether to show volume percentage in volume panel
-         * @hide
          */
+        @Hide
         public static final String SHOW_VOLUME_PERCENTAGE = "show_volume_percentage";
 
         /**
          * Whether to show charging animation
-         * @hide
          */
+        @Hide
         public static final String CHARGING_ANIMATION = "charging_animation";
 
         /**
          * Network traffic indicator in the status bar
          * 0 = Disabled, 1 = Enabled
-         * @hide
          */
+        @Hide
         public static final String NETWORK_TRAFFIC_ENABLED = "network_traffic_enabled";
 
-        /** @hide */
+        @Hide
         public static final String NETWORK_TRAFFIC_MODE = "network_traffic_mode";
-        /** @hide */
+        @Hide
         public static final String NETWORK_TRAFFIC_AUTOHIDE = "network_traffic_autohide";
-        /** @hide */
+        @Hide
         public static final String NETWORK_TRAFFIC_AUTOHIDE_THRESHOLD = "network_traffic_autohide_threshold";
-        /** @hide */
+        @Hide
         public static final String NETWORK_TRAFFIC_UNITS = "network_traffic_units";
-        /** @hide */
+        @Hide
         public static final String NETWORK_TRAFFIC_REFRESH_INTERVAL = "network_traffic_refresh_interval";
-        /** @hide */
+        @Hide
         public static final String NETWORK_TRAFFIC_HIDEARROW = "network_traffic_hidearrow";
 
         /**
@@ -14321,34 +14321,22 @@ public final class Settings {
         public static final String DESKTOP_EFFECTS_CAMERA_FRAMING =
                 "desktop-effects-camera-framing";
 
-        /**
-         * @hide
-         */
+        @Hide
         public static final String SPOOF_PIF_CONFIG = "spoof_pif_config";
 
-        /**
-         * @hide
-         */
+        @Hide
         public static final String SPOOF_PIF_PHOTOS = "spoof_pif_photos";
 
-        /**
-         * @hide
-         */
+        @Hide
         public static final String SPOOF_GAMEPROPS_CONFIG = "spoof_gameprops_config";
 
-        /**
-         * @hide
-         */
+        @Hide
         public static final String SPOOF_TRICKYSTORE_TARGET = "spoof_trickystore_target";
 
-        /**
-         * @hide
-         */
+        @Hide
         public static final String SPOOF_TRICKYSTORE_KEYBOX = "spoof_trickystore_keybox";
 
-        /**
-         * @hide
-         */
+        @Hide
         public static final String SPOOF_TRICKYSTORE_PATCH = "spoof_trickystore_patch";
     }
 

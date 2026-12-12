@@ -16,6 +16,7 @@
 
 package android.security.gameprops;
 
+import android.annotation.Hide;
 import android.app.ActivityManager;
 import android.app.IActivityManager;
 import android.os.Build;
@@ -29,9 +30,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * @hide
- */
+@Hide
 public final class GamePropsSpoofService {
     private static final String TAG = "GameProps";
 
@@ -44,9 +43,7 @@ public final class GamePropsSpoofService {
 
     private GamePropsSpoofService() {}
 
-    /**
-     * @hide
-     */
+    @Hide
     public static synchronized GamePropsSpoofService getInstance() {
         if (sInstance == null) {
             sInstance = new GamePropsSpoofService();
@@ -55,9 +52,7 @@ public final class GamePropsSpoofService {
         return sInstance;
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     public void loadConfig() {
         mGameConfigs.clear();
         mEnabled = false;
@@ -140,9 +135,7 @@ public final class GamePropsSpoofService {
         reader.endObject();
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     public void spoofForPackage(String packageName) {
         if (!mEnabled || !mConfigLoaded || packageName == null) {
             return;
@@ -224,30 +217,22 @@ public final class GamePropsSpoofService {
         }
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     public boolean isEnabled() {
         return mEnabled && mConfigLoaded;
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     public boolean hasConfigForPackage(String packageName) {
         return mGameConfigs.containsKey(packageName);
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     public Map<String, Map<String, String>> getAllGameConfigs() {
         return new ConcurrentHashMap<>(mGameConfigs);
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     public boolean isConfigLoaded() {
         return mConfigLoaded;
     }
