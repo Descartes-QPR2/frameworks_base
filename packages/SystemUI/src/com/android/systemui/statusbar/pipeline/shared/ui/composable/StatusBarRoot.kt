@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -50,6 +51,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -64,12 +66,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect as ComposeRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onLayoutRectChanged
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
@@ -81,6 +85,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -88,8 +93,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.android.systemui.axdynamicbar.ui.AxDynamicBarChipViewModel
-import com.android.systemui.axdynamicbar.ui.compose.AxDynamicBarChip
 import com.android.compose.modifiers.padding
 import com.android.compose.modifiers.thenIf
 import com.android.compose.theme.PlatformTheme
@@ -98,6 +101,8 @@ import com.android.systemui.agenticon.shared.StatusBarAgentIcon
 import com.android.systemui.agenticon.shared.model.AgentIconLocation
 import com.android.systemui.agenticon.ui.composable.AgentIcon
 import com.android.systemui.agenticon.ui.viewmodel.AgentIconViewModel
+import com.android.systemui.axdynamicbar.ui.AxDynamicBarChipViewModel
+import com.android.systemui.axdynamicbar.ui.compose.AxDynamicBarChip
 import com.android.systemui.clock.ClockModernization
 import com.android.systemui.clock.ui.composable.Clock
 import com.android.systemui.clock.ui.viewmodel.AmPmStyle
@@ -124,10 +129,17 @@ import com.android.systemui.plugins.DarkIconDispatcher
 import com.android.systemui.res.R
 import com.android.systemui.scene.ui.view.WindowRootView
 import com.android.systemui.shade.TouchLogger
+import com.android.systemui.statusbar.chips.screenrecord.ui.viewmodel.ScreenRecordChipViewModel
 import com.android.systemui.statusbar.chips.ui.compose.OngoingActivityChips
 import com.android.systemui.statusbar.core.NewStatusBarIcons
 import com.android.systemui.statusbar.core.StatusBarEventForwardingModernization
 import com.android.systemui.statusbar.core.StatusBarForDesktop
+import com.android.systemui.statusbar.dynamicisland.popups.shared.DynamicIslandFeatureSettings
+import com.android.systemui.statusbar.dynamicisland.popups.ui.viewmodel.DynamicIslandViewModel
+import com.android.systemui.statusbar.dynamicisland.shared.model.QuickActionChipId
+import com.android.systemui.statusbar.dynamicisland.ui.compose.DynamicIslandAnchor
+import com.android.systemui.statusbar.dynamicisland.ui.compose.StatusBarDynamicIslandContainer
+import com.android.systemui.statusbar.dynamicisland.ui.compose.rememberDynamicIslandCutoutSpec
 import com.android.systemui.statusbar.events.domain.interactor.SystemStatusEventAnimationInteractor
 import com.android.systemui.statusbar.layout.ui.viewmodel.AppHandlesViewModel
 import com.android.systemui.statusbar.layout.ui.viewmodel.StatusBarContentInsetsViewModel
@@ -164,6 +176,7 @@ import com.android.systemui.statusbar.ui.viewmodel.StatusBarRegionSamplingViewMo
 import com.android.systemui.util.boundsOnScreen
 import com.android.wm.shell.shared.bubbles.ContextUtils.isRtl
 import javax.inject.Inject
+import javax.inject.Provider
 import kotlin.math.roundToInt
 import kotlinx.coroutines.DisposableHandle
 import kotlinx.coroutines.awaitCancellation
@@ -194,6 +207,7 @@ constructor(
     @DisplayAware private val statusBarContentInsetsViewModel: StatusBarContentInsetsViewModel,
     private val shadeWindowRootView: WindowRootView,
     private val axDynamicBarChipViewModel: AxDynamicBarChipViewModel,
+    private val dynamicIslandViewModel: Provider<DynamicIslandViewModel>,
 ) {
     fun create(root: ViewGroup, andThen: (ViewGroup) -> Unit): ComposeView {
         val composeView = ComposeView(root.context)
@@ -239,6 +253,9 @@ constructor(
                                     statusBarRegionSamplingViewModelFactory,
                                 onViewCreated = andThen,
                                 axDynamicBarChipViewModel = axDynamicBarChipViewModel,
+                                dynamicIsland = remember<DynamicIslandViewModel?> {
+                                    dynamicIslandViewModel.get()
+                                },
                                 modifier = Modifier.sysUiResTagContainer(),
                             )
                         }
@@ -294,6 +311,7 @@ fun StatusBarRoot(
     onViewCreated: (ViewGroup) -> Unit,
     axDynamicBarChipViewModel: AxDynamicBarChipViewModel,
     modifier: Modifier = Modifier,
+    dynamicIsland: DynamicIslandViewModel? = null,
 ) {
     val displayId = parent.context.displayId
     val statusBarViewModel =
@@ -378,6 +396,14 @@ fun StatusBarRoot(
             parent.initOnBackPressedDispatcherOwner(lifecycle, force = true)
         }
 
+        val islandChips = if (displayId == Display.DEFAULT_DISPLAY && dynamicIsland != null) {
+            dynamicIsland.chips
+        } else {
+            emptyList()
+        }
+        var islandBounds by remember { mutableStateOf<ComposeRect?>(null) }
+        var islandExpanded by remember { mutableStateOf(false) }
+
         AndroidView(
             factory = { context ->
                 val inflater = LayoutInflater.from(context)
@@ -396,6 +422,17 @@ fun StatusBarRoot(
                     headlineViewModel = headlineViewModel,
                     agentIconViewModel = agentIconViewModel,
                     axDynamicBarChipViewModel = axDynamicBarChipViewModel,
+                    dynamicIslandBounds = {
+                        islandBounds.takeIf {
+                            displayId == Display.DEFAULT_DISPLAY && !islandExpanded &&
+                                dynamicIsland?.chips?.isNotEmpty() == true
+                        }
+                    },
+                    dynamicIslandShowsRecording = {
+                        displayId == Display.DEFAULT_DISPLAY &&
+                            dynamicIsland?.chips?.any { it.chipId == QuickActionChipId.ScreenRecord } ==
+                                true
+                    },
                 )
 
                 touchableExclusionRegionDisposableHandle =
@@ -556,6 +593,38 @@ fun StatusBarRoot(
             onRelease = { touchableExclusionRegionDisposableHandle?.dispose() },
         )
 
+        if (displayId == Display.DEFAULT_DISPLAY && dynamicIsland != null) {
+            LaunchedEffect(dynamicIsland) { dynamicIsland.activate() }
+            if (islandChips.isNotEmpty()) {
+                val cutout = rememberDynamicIslandCutoutSpec()
+                val context = parent.context
+                val density = LocalDensity.current
+                val offsetFlow = remember(context, density.density) {
+                    DynamicIslandFeatureSettings.observeDynamicIslandOffsets(context, density.density)
+                }
+                val offset by offsetFlow.collectAsStateWithLifecycle(initialValue = 0f to 0f)
+                val startAnchored = cutout.anchor == DynamicIslandAnchor.START
+                StatusBarDynamicIslandContainer(
+                    chips = islandChips,
+                    onIslandExpandedChanged = { islandExpanded = it },
+                    onIslandBoundsChanged = { bounds ->
+                        islandBounds = ComposeRect(
+                            bounds.left.toFloat(), bounds.top.toFloat(),
+                            bounds.right.toFloat(), bounds.bottom.toFloat(),
+                        ).takeUnless { it.isEmpty }
+                    },
+                    modifier = Modifier.align(
+                        if (startAnchored) Alignment.CenterStart else Alignment.Center
+                    ).absoluteOffset {
+                        IntOffset(
+                            offset.first.roundToInt() + if (startAnchored) cutout.startEdge.roundToPx() else 0,
+                            offset.second.roundToInt(),
+                        )
+                    },
+                )
+            }
+        }
+
         // TODO: b/514310130 - Integrate agenticon as part of a nested STL with headline.
         if (shouldShowAgentIconUi && statusBarViewModel.isAgentIconVisible) {
             AgentIconContent(
@@ -585,6 +654,8 @@ private fun addStartSideComposable(
     headlineViewModel: HeadlineViewModel?,
     agentIconViewModel: AgentIconViewModel?,
     axDynamicBarChipViewModel: AxDynamicBarChipViewModel,
+    dynamicIslandBounds: () -> ComposeRect?,
+    dynamicIslandShowsRecording: () -> Boolean,
 ) {
     val startSideExceptHeadsUp =
         phoneStatusBarView.requireViewById<LinearLayout>(R.id.status_bar_start_side_except_heads_up)
@@ -649,7 +720,8 @@ private fun addStartSideComposable(
                             PlatformTheme {
                                 AxDynamicBarChip(
                                     viewModel = axDynamicBarChipViewModel,
-                                    modifier = Modifier.widthIn(max = chipsMaxWidth),
+                                    modifier = Modifier.widthIn(max = chipsMaxWidth)
+                                        .avoidDynamicIslandOverlap(dynamicIslandBounds),
                                 )
                             }
                         }
@@ -661,12 +733,26 @@ private fun addStartSideComposable(
                                 enter = fadeIn(),
                                 exit = fadeOut(),
                             ) {
+                                val chipsModel = chipsVisibilityModel.chips
                                 OngoingActivityChips(
-                                    chips = chipsVisibilityModel.chips,
+                                    chips = if (dynamicIslandShowsRecording()) {
+                                        chipsModel.copy(
+                                            active = chipsModel.active.map { chip ->
+                                                if (chip.key == ScreenRecordChipViewModel.KEY) {
+                                                    chip.copy(isHidden = true)
+                                                } else {
+                                                    chip
+                                                }
+                                            }
+                                        )
+                                    } else {
+                                        chipsModel
+                                    },
                                     iconViewStore = iconViewStore,
                                     onChipBoundsChanged = statusBarViewModel::onChipBoundsChanged,
                                     modifier =
-                                        Modifier.sysUiResTagContainer().widthIn(max = chipsMaxWidth),
+                                        Modifier.sysUiResTagContainer().widthIn(max = chipsMaxWidth)
+                                            .avoidDynamicIslandOverlap(dynamicIslandBounds),
                                 )
                             }
                         }
@@ -777,6 +863,14 @@ private fun addStartSideComposable(
 @Composable
 private fun SetStartSideContainerBounds(agentIconViewModel: AgentIconViewModel, bounds: Rect) {
     SideEffect { agentIconViewModel.startSideContainerBounds = bounds }
+}
+
+@Composable
+private fun Modifier.avoidDynamicIslandOverlap(islandBounds: () -> ComposeRect?): Modifier {
+    var bounds by remember { mutableStateOf(ComposeRect.Zero) }
+    return onGloballyPositioned { bounds = it.boundsInWindow() }.graphicsLayer {
+        alpha = if (islandBounds()?.overlaps(bounds) == true) 0f else 1f
+    }
 }
 
 @Composable

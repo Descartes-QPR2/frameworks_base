@@ -106,4 +106,19 @@
     <string name="ax_dynamic_bar_sports_final" translatable="false">Final</string>
     <string name="ax_dynamic_bar_sports_halftime" translatable="false">Halftime</string>
     <string name="ax_dynamic_bar_sports_upcoming" translatable="false">Upcoming</string>
+
+    <string name="dynamic_island_screen_record_short" translatable="false">REC</string>
+    <string name="dynamic_island_screen_record_active" translatable="false">Recording is active</string>
+    <string name="dynamic_island_screen_record_countdown" translatable="false">Starts in %1$ss</string>
+    <string name="dynamic_island_alarm_title" translatable="false">Next alarm</string>
+    <string name="dynamic_island_flashlight_enabled" translatable="false">Enabled</string>
+    <string name="dynamic_island_flashlight_short" translatable="false">ON</string>
+    <string name="dynamic_island_open_action" translatable="false">Open</string>
+    <string name="dynamic_island_open_clock_action" translatable="false">Open clock</string>
+    <string name="dynamic_island_stopwatch_title" translatable="false">Stopwatch</string>
+    <string name="dynamic_island_alarm_active_title" translatable="false">Alarm</string>
+    <string name="dynamic_island_action_snooze" translatable="false">Snooze</string>
+    <string name="dynamic_island_action_lap" translatable="false">Lap</string>
+    <string name="dynamic_island_action_stop" translatable="false">Stop</string>
+    <string name="dynamic_island_action_resume" translatable="false">Resume</string>
 </resources>

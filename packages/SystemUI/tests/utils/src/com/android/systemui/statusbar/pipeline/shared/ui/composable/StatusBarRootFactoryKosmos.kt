@@ -54,6 +54,7 @@ val Kosmos.statusBarRootFactory by Kosmos.Fixture {
         notificationIconsViewModel = notificationIconContainerStatusBarViewModel,
         shadeWindowRootView = mockShadeRootView,
         axDynamicBarChipViewModel = inactiveIslandViewModel,
+        dynamicIslandViewModel = mock(),
         iconViewStoreFactory = connectedDisplaysStatusBarNotificationIconViewStoreFactory,
         clockViewModelFactory = clockViewModelFactory,
         darkIconManagerFactory = mock(),

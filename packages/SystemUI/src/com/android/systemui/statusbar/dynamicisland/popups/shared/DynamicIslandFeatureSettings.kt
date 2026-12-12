@@ -1,0 +1,169 @@
+/*
+ * SPDX-FileCopyrightText: 2026 The Android Open Source Project
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package com.android.systemui.statusbar.dynamicisland.popups.shared
+
+import android.content.ContentResolver
+import android.content.Context
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.os.UserHandle
+import android.provider.Settings
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+
+object DynamicIslandFeatureSettings {
+    const val MEDIA_CONTROLS = "status_bar_dynamic_island_media_controls"
+    const val SCREEN_RECORDING = "status_bar_dynamic_island_screen_recording"
+    const val ALARMS = "status_bar_dynamic_island_alarms"
+    const val FLASHLIGHT = "status_bar_dynamic_island_flashlight"
+    const val STOPWATCH = "status_bar_dynamic_island_stopwatch"
+    const val LIVE_SCORES = "status_bar_dynamic_island_live_scores"
+    const val SHOW_LYRICS = "status_bar_dynamic_island_lyrics"
+    const val WIDTH_SCALE = "status_bar_dynamic_island_width_scale"
+    const val HEIGHT_SCALE = "status_bar_dynamic_island_height_scale"
+    const val POPUP_COLOR_MODE = "status_bar_dynamic_island_popup_color_mode"
+    const val OFFSET_X_DP10 = "status_bar_dynamic_island_offset_x_dp10"
+    const val OFFSET_Y_DP10 = "status_bar_dynamic_island_offset_y_dp10"
+    private const val OFFSET_DP10_LIMIT = 200
+
+    const val SCALE_MIN = 0.7f
+    const val SCALE_MAX = 1.4f
+    private const val SCALE_DEFAULT = 1.0f
+    private const val SCALE_PERCENT_DEFAULT = 100
+
+    const val POPUP_COLOR_MODE_DEFAULT = 0
+    const val POPUP_COLOR_MODE_BLUR = 1
+    const val POPUP_COLOR_MODE_SOLID_BLACK = 2
+
+    fun ContentResolver.readDynamicIslandPopupColorMode(): Int {
+        return Settings.System.getIntForUser(
+            this,
+            POPUP_COLOR_MODE,
+            POPUP_COLOR_MODE_DEFAULT,
+            UserHandle.USER_CURRENT,
+        )
+    }
+
+    fun observeDynamicIslandPopupColorMode(context: Context): Flow<Int> =
+        callbackFlow {
+            val observer =
+                object : ContentObserver(Handler(Looper.getMainLooper())) {
+                    override fun onChange(selfChange: Boolean) {
+                        trySend(context.contentResolver.readDynamicIslandPopupColorMode())
+                    }
+                }
+            context.contentResolver.registerContentObserver(
+                Settings.System.getUriFor(POPUP_COLOR_MODE),
+                false,
+                observer,
+                UserHandle.USER_ALL,
+            )
+            trySend(context.contentResolver.readDynamicIslandPopupColorMode())
+            awaitClose { context.contentResolver.unregisterContentObserver(observer) }
+        }
+
+    fun ContentResolver.readDynamicIslandFeatureEnabled(
+        key: String,
+        defaultValue: Boolean = true,
+    ): Boolean {
+        return Settings.System.getIntForUser(
+            this,
+            key,
+            if (defaultValue) 1 else 0,
+            UserHandle.USER_CURRENT,
+        ) != 0
+    }
+
+    fun ContentResolver.readDynamicIslandOffsetPx(key: String, density: Float): Float {
+        val dp10 =
+            Settings.System.getIntForUser(this, key, 0, UserHandle.USER_CURRENT)
+                .coerceIn(-OFFSET_DP10_LIMIT, OFFSET_DP10_LIMIT)
+        return dp10 / 10f * density
+    }
+
+    fun observeDynamicIslandOffsets(context: Context, density: Float): Flow<Pair<Float, Float>> =
+        callbackFlow {
+            val resolver = context.contentResolver
+            val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) {
+                    trySend(
+                        resolver.readDynamicIslandOffsetPx(OFFSET_X_DP10, density) to
+                            resolver.readDynamicIslandOffsetPx(OFFSET_Y_DP10, density)
+                    )
+                }
+            }
+            for (key in listOf(OFFSET_X_DP10, OFFSET_Y_DP10)) {
+                resolver.registerContentObserver(
+                    Settings.System.getUriFor(key), false, observer, UserHandle.USER_ALL
+                )
+            }
+            observer.onChange(false)
+            awaitClose { resolver.unregisterContentObserver(observer) }
+        }
+
+    fun ContentResolver.readDynamicIslandScale(key: String): Float {
+        val percent =
+            Settings.System.getIntForUser(
+                this,
+                key,
+                SCALE_PERCENT_DEFAULT,
+                UserHandle.USER_CURRENT,
+            )
+        return (percent / 100f).coerceIn(SCALE_MIN, SCALE_MAX)
+    }
+
+    fun observeDynamicIslandFeatureEnabled(
+        context: Context,
+        key: String,
+        defaultValue: Boolean = true,
+    ): Flow<Boolean> =
+        callbackFlow {
+            val observer =
+                object : ContentObserver(Handler(Looper.getMainLooper())) {
+                    override fun onChange(selfChange: Boolean) {
+                        trySend(
+                            context.contentResolver.readDynamicIslandFeatureEnabled(
+                                key,
+                                defaultValue,
+                            )
+                        )
+                    }
+                }
+
+            context.contentResolver.registerContentObserver(
+                Settings.System.getUriFor(key),
+                false,
+                observer,
+                UserHandle.USER_ALL,
+            )
+            trySend(context.contentResolver.readDynamicIslandFeatureEnabled(key, defaultValue))
+            awaitClose { context.contentResolver.unregisterContentObserver(observer) }
+        }
+
+    fun observeDynamicIslandScale(
+        context: Context,
+        key: String,
+    ): Flow<Float> =
+        callbackFlow {
+            val observer =
+                object : ContentObserver(Handler(Looper.getMainLooper())) {
+                    override fun onChange(selfChange: Boolean) {
+                        trySend(context.contentResolver.readDynamicIslandScale(key))
+                    }
+                }
+
+            context.contentResolver.registerContentObserver(
+                Settings.System.getUriFor(key),
+                false,
+                observer,
+                UserHandle.USER_ALL,
+            )
+            trySend(context.contentResolver.readDynamicIslandScale(key))
+            awaitClose { context.contentResolver.unregisterContentObserver(observer) }
+        }
+}
