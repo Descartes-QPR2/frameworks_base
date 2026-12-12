@@ -68,6 +68,7 @@ val Kosmos.defaultKeyguardBlueprint by
     Kosmos.Fixture {
         DefaultKeyguardBlueprint(
             defaultIndicationAreaSection = mock(),
+            axDynamicBarKeyguardChipSection = mock(),
             defaultDeviceEntrySection = mock(),
             defaultShortcutsSection = mock(),
             defaultAmbientIndicationAreaSection = Optional.of(mock()),
@@ -90,6 +91,7 @@ val Kosmos.splitShadeBlueprint by
     Kosmos.Fixture {
         SplitShadeKeyguardBlueprint(
             defaultIndicationAreaSection = mock(),
+            axDynamicBarKeyguardChipSection = mock(),
             defaultDeviceEntrySection = mock(),
             defaultShortcutsSection = mock(),
             defaultAmbientIndicationAreaSection = Optional.of(mock()),

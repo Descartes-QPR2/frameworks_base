@@ -75,6 +75,7 @@ class VisualInterruptionDecisionProviderImplTest : VisualInterruptionDecisionPro
             notificationManager,
             settingsInteractor,
             kosmos.deviceProvisioningInteractor,
+            org.mockito.Mockito.mock(com.android.systemui.axdynamicbar.domain.AxDynamicBarSettings::class.java),
         )
     }
 
@@ -113,6 +114,7 @@ class VisualInterruptionDecisionProviderImplTest : VisualInterruptionDecisionPro
             notificationManager,
             systemSettings,
             kosmos.deviceProvisioningInteractor,
+            org.mockito.Mockito.mock(com.android.systemui.axdynamicbar.domain.AxDynamicBarSettings::class.java),
         )
     }
 

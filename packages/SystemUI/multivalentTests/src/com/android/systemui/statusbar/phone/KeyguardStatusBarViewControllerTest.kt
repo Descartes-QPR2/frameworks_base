@@ -218,6 +218,7 @@ class KeyguardStatusBarViewControllerTest : SysuiTestCase() {
             kosmos.occludedToLockscreenTransitionViewModel,
             kosmos.dreamViewModel,
             kosmos.keyguardInteractor,
+            Mockito.mock(com.android.systemui.axdynamicbar.ui.AxDynamicBarChipViewModel::class.java),
         )
     }
 

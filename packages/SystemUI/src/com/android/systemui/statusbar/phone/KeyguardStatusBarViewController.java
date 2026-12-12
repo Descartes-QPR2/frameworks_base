@@ -31,10 +31,13 @@ import android.hardware.biometrics.BiometricSourceType;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.provider.Settings;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.MathUtils;
 import android.view.DisplayCutout;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -52,6 +55,7 @@ import com.android.keyguard.KeyguardUpdateMonitor;
 import com.android.keyguard.KeyguardUpdateMonitorCallback;
 import com.android.keyguard.logging.KeyguardLogger;
 import com.android.systemui.Flags;
+import com.android.systemui.axdynamicbar.ui.AxDynamicBarChipViewModel;
 import com.android.systemui.communal.domain.interactor.CommunalSceneInteractor;
 import com.android.systemui.dagger.qualifiers.Background;
 import com.android.systemui.dagger.qualifiers.Main;
@@ -132,6 +136,20 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
     private final CoroutineDispatcher mCoroutineDispatcher;
     private final Context mContext;
     private final CarrierTextController mCarrierTextController;
+    private final AxDynamicBarChipViewModel mAxDynamicBarChipViewModel;
+    private TextView mIslandCarrierLabel;
+    private final TextWatcher mIslandCarrierWatcher = new TextWatcher() {
+        @Override
+        public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
+
+        @Override
+        public void onTextChanged(CharSequence text, int start, int before, int count) {}
+
+        @Override
+        public void afterTextChanged(Editable text) {
+            mAxDynamicBarChipViewModel.updateKeyguardCarrierText(text.toString());
+        }
+    };
     private final ConfigurationController mConfigurationController;
     @Nullable private SystemStatusAnimationScheduler mAnimationScheduler;
     private final UserInfoController mUserInfoController;
@@ -382,8 +400,10 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
             GoneToGlanceableHubTransitionViewModel goneToGlanceableHubTransitionViewModel,
             OccludedToLockscreenTransitionViewModel occludedToLockscreenTransitionViewModel,
             DreamViewModel dreamViewModel,
-            KeyguardInteractor keyguardInteractor) {
+            KeyguardInteractor keyguardInteractor,
+            AxDynamicBarChipViewModel axDynamicBarChipViewModel) {
         super(view);
+        mAxDynamicBarChipViewModel = axDynamicBarChipViewModel;
         mCoroutineDispatcher = dispatcher;
         mContext = context;
         mCarrierTextController = carrierTextController;
@@ -460,6 +480,12 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
 
     @Override
     protected void onViewAttached() {
+        mIslandCarrierLabel = mView.findViewById(R.id.keyguard_carrier_text);
+        if (mIslandCarrierLabel != null) {
+            mIslandCarrierLabel.addTextChangedListener(mIslandCarrierWatcher);
+            mAxDynamicBarChipViewModel.updateKeyguardCarrierText(
+                    mIslandCarrierLabel.getText().toString());
+        }
         if (SceneContainerFlag.isEnabled()) {
             mKeyguardStateControllerCallback.onKeyguardFadingAwayChanged();
             mKeyguardStateController.addCallback(mKeyguardStateControllerCallback);
@@ -556,6 +582,10 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
 
     @Override
     protected void onViewDetached() {
+        if (mIslandCarrierLabel != null) {
+            mIslandCarrierLabel.removeTextChangedListener(mIslandCarrierWatcher);
+            mIslandCarrierLabel = null;
+        }
         mSystemIconsContainer.setOnHoverListener(null);
         if (mHoverListenerDisposableHandle != null) {
             mHoverListenerDisposableHandle.dispose();

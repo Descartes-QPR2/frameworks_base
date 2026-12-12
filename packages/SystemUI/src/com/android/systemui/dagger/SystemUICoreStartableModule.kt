@@ -18,6 +18,9 @@ package com.android.systemui.dagger
 
 import com.android.keyguard.KeyguardBiometricLockoutLogger
 import com.android.systemui.navigationbar.gestural.onehand.OneHandGestureController
+import com.android.systemui.axdynamicbar.domain.AxDynamicBarChipsRefiner
+import com.android.systemui.axdynamicbar.ui.AxDynamicBarManager
+import com.android.systemui.statusbar.chips.ui.viewmodel.OngoingActivityChipsRefiner
 import com.android.systemui.CoreStartable
 import com.android.systemui.LatencyTester
 import com.android.systemui.SliceBroadcastRelayHandler
@@ -65,6 +68,7 @@ import com.android.systemui.wmshell.WMShell
 import dagger.Binds
 import dagger.Module
 import dagger.multibindings.ClassKey
+import dagger.multibindings.IntoSet
 import dagger.multibindings.IntoMap
 
 /**
@@ -348,4 +352,13 @@ abstract class SystemUICoreStartableModule {
     @IntoMap
     @ClassKey(OneHandGestureController::class)
     abstract fun bindOneHandGestures(impl: OneHandGestureController): CoreStartable
+
+    @Binds
+    @IntoMap
+    @ClassKey(AxDynamicBarManager::class)
+    abstract fun bindAxDynamicBarManager(impl: AxDynamicBarManager): CoreStartable
+
+    @Binds
+    @IntoSet
+    abstract fun bindDynamicBarChipsRefiner(impl: AxDynamicBarChipsRefiner): OngoingActivityChipsRefiner
 }

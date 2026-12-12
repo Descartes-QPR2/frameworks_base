@@ -88,6 +88,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.android.systemui.axdynamicbar.ui.AxDynamicBarChipViewModel
+import com.android.systemui.axdynamicbar.ui.compose.AxDynamicBarChip
 import com.android.compose.modifiers.padding
 import com.android.compose.modifiers.thenIf
 import com.android.compose.theme.PlatformTheme
@@ -191,6 +193,7 @@ constructor(
     private val statusBarRegionSamplingViewModelFactory: StatusBarRegionSamplingViewModel.Factory,
     @DisplayAware private val statusBarContentInsetsViewModel: StatusBarContentInsetsViewModel,
     private val shadeWindowRootView: WindowRootView,
+    private val axDynamicBarChipViewModel: AxDynamicBarChipViewModel,
 ) {
     fun create(root: ViewGroup, andThen: (ViewGroup) -> Unit): ComposeView {
         val composeView = ComposeView(root.context)
@@ -235,6 +238,7 @@ constructor(
                                 statusBarRegionSamplingViewModelFactory =
                                     statusBarRegionSamplingViewModelFactory,
                                 onViewCreated = andThen,
+                                axDynamicBarChipViewModel = axDynamicBarChipViewModel,
                                 modifier = Modifier.sysUiResTagContainer(),
                             )
                         }
@@ -288,6 +292,7 @@ fun StatusBarRoot(
     eventAnimationInteractor: SystemStatusEventAnimationInteractor,
     statusBarRegionSamplingViewModelFactory: StatusBarRegionSamplingViewModel.Factory,
     onViewCreated: (ViewGroup) -> Unit,
+    axDynamicBarChipViewModel: AxDynamicBarChipViewModel,
     modifier: Modifier = Modifier,
 ) {
     val displayId = parent.context.displayId
@@ -390,6 +395,7 @@ fun StatusBarRoot(
                     headlineComposer = headlineComposer,
                     headlineViewModel = headlineViewModel,
                     agentIconViewModel = agentIconViewModel,
+                    axDynamicBarChipViewModel = axDynamicBarChipViewModel,
                 )
 
                 touchableExclusionRegionDisposableHandle =
@@ -578,6 +584,7 @@ private fun addStartSideComposable(
     headlineComposer: Headline,
     headlineViewModel: HeadlineViewModel?,
     agentIconViewModel: AgentIconViewModel?,
+    axDynamicBarChipViewModel: AxDynamicBarChipViewModel,
 ) {
     val startSideExceptHeadsUp =
         phoneStatusBarView.requireViewById<LinearLayout>(R.id.status_bar_start_side_except_heads_up)
@@ -636,6 +643,16 @@ private fun addStartSideComposable(
                                     density = density,
                                 )
                             }
+
+                        val islandEnabled by axDynamicBarChipViewModel.isEnabled.collectAsStateWithLifecycle()
+                        if (islandEnabled && context.displayId == Display.DEFAULT_DISPLAY) {
+                            PlatformTheme {
+                                AxDynamicBarChip(
+                                    viewModel = axDynamicBarChipViewModel,
+                                    modifier = Modifier.widthIn(max = chipsMaxWidth),
+                                )
+                            }
+                        }
 
                         val chipsVisibilityModel = statusBarViewModel.ongoingActivityChips
                         if (chipsVisibilityModel.areChipsAllowed) {

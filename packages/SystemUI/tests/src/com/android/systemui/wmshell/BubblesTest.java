@@ -508,7 +508,8 @@ public class BubblesTest extends SysuiTestCase {
                         mContext,
                         mock(NotificationManager.class),
                         mock(NotificationSettingsInteractor.class),
-                        mock(DeviceProvisioningInteractor.class)
+                        mock(DeviceProvisioningInteractor.class),
+                        mock(com.android.systemui.axdynamicbar.domain.AxDynamicBarSettings.class)
                 );
         interruptionDecisionProvider.start();
 

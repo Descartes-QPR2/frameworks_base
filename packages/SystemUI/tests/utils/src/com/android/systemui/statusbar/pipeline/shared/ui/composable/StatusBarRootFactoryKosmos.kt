@@ -37,13 +37,23 @@ import com.android.systemui.statusbar.pipeline.shared.ui.viewmodel.displayAwareH
 import com.android.systemui.statusbar.pipeline.shared.ui.viewmodel.homeStatusBarViewBinder
 import com.android.systemui.statusbar.pipeline.shared.ui.viewmodel.largeScreenStatusBarViewModelFactory
 import com.android.systemui.statusbar.ui.viewmodel.statusBarRegionSamplingViewModelFactory
+import com.android.systemui.axdynamicbar.ui.AxDynamicBarChipViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+
+private val Kosmos.inactiveIslandViewModel by Kosmos.Fixture {
+    mock<AxDynamicBarChipViewModel> {
+        on { isEnabled } doReturn MutableStateFlow(false)
+    }
+}
 
 val Kosmos.statusBarRootFactory by Kosmos.Fixture {
     StatusBarRootFactory(
         notificationIconsBinder = mock(),
         notificationIconsViewModel = notificationIconContainerStatusBarViewModel,
         shadeWindowRootView = mockShadeRootView,
+        axDynamicBarChipViewModel = inactiveIslandViewModel,
         iconViewStoreFactory = connectedDisplaysStatusBarNotificationIconViewStoreFactory,
         clockViewModelFactory = clockViewModelFactory,
         darkIconManagerFactory = mock(),
@@ -74,6 +84,7 @@ fun Kosmos.StatusBarRoot(
     StatusBarRoot(
         parent = parent,
         shadeWindowRootView = mockShadeRootView,
+        axDynamicBarChipViewModel = inactiveIslandViewModel,
         statusBarViewModelFactory = defaultDisplayHomeStatusBarViewModelFactory,
         largeScreenStatusBarViewModelFactory = largeScreenStatusBarViewModelFactory,
         statusBarViewBinder = mock(),

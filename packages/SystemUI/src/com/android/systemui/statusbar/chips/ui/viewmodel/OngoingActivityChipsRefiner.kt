@@ -17,6 +17,8 @@
 package com.android.systemui.statusbar.chips.ui.viewmodel
 
 import com.android.systemui.statusbar.chips.ui.model.MultipleOngoingActivityChipsModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * An [OngoingActivityChipsRefiner] takes the entire set of chips produced by the
@@ -24,5 +26,8 @@ import com.android.systemui.statusbar.chips.ui.model.MultipleOngoingActivityChip
  * chips.
  */
 interface OngoingActivityChipsRefiner {
+    val defaultDisplayOnly: Boolean get() = false
+    val changes: Flow<Unit> get() = emptyFlow()
+
     fun transform(input: MultipleOngoingActivityChipsModel): MultipleOngoingActivityChipsModel
 }

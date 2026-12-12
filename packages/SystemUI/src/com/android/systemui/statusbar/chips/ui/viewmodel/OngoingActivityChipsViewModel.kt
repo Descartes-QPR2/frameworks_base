@@ -17,6 +17,7 @@
 package com.android.systemui.statusbar.chips.ui.viewmodel
 
 import android.graphics.RectF
+import android.view.Display
 import com.android.systemui.deviceentry.domain.interactor.DeviceEntryInteractor
 import com.android.systemui.display.dagger.DisplayAware
 import com.android.systemui.display.dagger.PerDisplaySingleton
@@ -45,7 +46,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
 /**
@@ -70,6 +75,7 @@ constructor(
     shadeStatusBarComponentsInteractor: ShadeStatusBarComponentsInteractor,
     private val chipsRefiners: Set<@JvmSuppressWildcards OngoingActivityChipsRefiner>,
     @StatusBarChipsLog private val logger: LogBuffer,
+    @DisplayAware displayId: Int = Display.DEFAULT_DISPLAY,
 ) {
 
     private data class ChipBundle(
@@ -195,14 +201,25 @@ constructor(
             }
         }
 
-    val chips: StateFlow<MultipleOngoingActivityChipsModel> =
-        unrefinedChips
-            .map { unrefinedChips ->
-                chipsRefiners.fold(unrefinedChips) { currentOutput, refiner ->
-                    refiner.transform(currentOutput)
+    private val refinedChips = flow {
+        val refiners =
+            chipsRefiners.filter { !it.defaultDisplayOnly || displayId == Display.DEFAULT_DISPLAY }
+        if (refiners.isEmpty()) {
+            emitAll(unrefinedChips)
+        } else {
+            val changes = merge(*refiners.map { it.changes }.toTypedArray()).onStart { emit(Unit) }
+            emitAll(
+                combine(unrefinedChips, changes) { chips, _ ->
+                    refiners.fold(chips) { currentOutput, refiner ->
+                        refiner.transform(currentOutput)
+                    }
                 }
-            }
-            .stateIn(scope, SharingStarted.Lazily, MultipleOngoingActivityChipsModel())
+            )
+        }
+    }
+
+    val chips: StateFlow<MultipleOngoingActivityChipsModel> =
+        refinedChips.stateIn(scope, SharingStarted.Lazily, MultipleOngoingActivityChipsModel())
 
     private val activeChips = chips.map { it.active }
 
