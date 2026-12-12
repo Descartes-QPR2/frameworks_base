@@ -1,0 +1,16 @@
+android_library {
+    name: "axquicklook-client",
+    manifest: "client/AndroidManifest.xml",
+    srcs: [
+        "aidl/**/*.aidl",
+        "client/**/*.kt",
+    ],
+    aidl: {
+        local_include_dirs: ["aidl"],
+    },
+    static_libs: [
+        "kotlin-stdlib",
+    ],
+    sdk_version: "system_current",
+    visibility: ["//visibility:public"],
+}
